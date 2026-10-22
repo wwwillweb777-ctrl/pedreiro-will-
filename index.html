@@ -24,6 +24,111 @@
                 height: 100%;
             }
 
+            /* CAIXA DE SENHA */
+            .fundo-senha {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(10, 36, 99, 0.95);
+                display: none;
+                justify-content: center;
+                align-items: center;
+                z-index: 99999;
+                padding: 20px;
+            }
+            .caixa-senha {
+                background-color: #051a48;
+                padding: 30px 25px;
+                border-radius: 16px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+                width: 100%;
+                max-width: 340px;
+                text-align: center;
+                border: 2px solid #39ff14;
+            }
+            .titulo-senha {
+                color: #ffffff;
+                font-size: 1.25rem;
+                margin-bottom: 20px;
+                font-weight: 600;
+            }
+            .input-wrapper {
+                position: relative;
+                width: 100%;
+                margin-bottom: 18px;
+            }
+            .campo-senha {
+                width: 100%;
+                padding: 14px 45px 14px 18px;
+                font-size: 1rem;
+                border-radius: 8px;
+                border: 2px solid #123478;
+                background-color: #0a2463;
+                color: #ffffff;
+                outline: none;
+                transition: border-color 0.3s ease;
+            }
+            .campo-senha:focus {
+                border-color: #39ff14;
+            }
+            .botao-olho {
+                position: absolute;
+                right: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                background: transparent;
+                border: none;
+                font-size: 1.3rem;
+                color: #cccccc;
+                cursor: pointer;
+                transition: color 0.2s ease;
+            }
+            .botao-olho:hover {
+                color: #ffffff;
+            }
+            .botoes-senha {
+                display: flex;
+                gap: 10px;
+            }
+            .botao-cancelar {
+                flex: 1;
+                padding: 12px;
+                font-size: 1rem;
+                background-color: #333333;
+                color: #ffffff;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+            }
+            .botao-cancelar:hover {
+                background-color: #444444;
+            }
+            .botao-entrar {
+                flex: 1;
+                padding: 12px;
+                font-size: 1rem;
+                font-weight: bold;
+                background: linear-gradient(90deg, #006400, #228B22);
+                color: #ffffff;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: transform 0.2s ease;
+                border: 2px solid #39ff14;
+            }
+            .botao-entrar:hover {
+                transform: scale(1.02);
+            }
+            .erro-senha {
+                color: #ff6666;
+                margin-top: 12px;
+                font-size: 0.9rem;
+                display: none;
+            }
+
             .faixa-letreiro {
                 background-color: #0a2463;
                 overflow: hidden;
@@ -350,8 +455,23 @@
     </style>
 </head>
 <body>
-<script src="config.js"></script>
-    
+
+<!-- 🔐 CAIXA DE SENHA (inicialmente escondida) -->
+<div id="fundoSenha" class="fundo-senha">
+    <div class="caixa-senha">
+        <h2 class="titulo-senha">🔐 Digite a senha para acessar</h2>
+        <div class="input-wrapper">
+            <input type="password" id="campoSenha" class="campo-senha" placeholder="Digite a senha...">
+            <button type="button" id="botaoOlho" class="botao-olho" onclick="alternarVisibilidadeSenha()">👁️</button>
+        </div>
+        <div class="botoes-senha">
+            <button class="botao-cancelar" onclick="fecharCaixaSenha()">Cancelar</button>
+            <button class="botao-entrar" onclick="verificarSenha()">Entrar</button>
+        </div>
+        <p id="mensagemErro" class="erro-senha">❌ Senha incorreta. Tente novamente.</p>
+    </div>
+</div>
+
     <!-- LETREIRO -->
     <div class="faixa-letreiro">
         <div class="texto-wrapper">
@@ -427,12 +547,81 @@
         <a href="javascript:void(0)" class="item-menu" onclick="irPara('index.html')">🏠 Início</a>
         <a href="javascript:void(0)" class="item-menu" onclick="irPara('nosso-trabalho.html')">📸 Nossos Trabalhos</a>
         <a href="javascript:void(0)" class="item-menu" onclick="irPara('servicos.html')">🔧 Serviços</a>
-        <a href="javascript:void(0)" class="item-menu orcamento" onclick="irPara('orcamento/')">🖥️ ORÇAMENTO ONLINE</a>
+        <a href="javascript:void(0)" class="item-menu orcamento" onclick="abrirCaixaSenha()">🖥️ ORÇAMENTO ONLINE</a>
         <a href="javascript:void(0)" class="item-menu" onclick="irPara('avaliacoes.html')">⭐ Avaliações</a>
         <a href="javascript:void(0)" class="item-menu" onclick="irPara('contato.html')">📞 Contato</a>
     </div>
 
 <script>
+// 🔐 CONFIGURAÇÕES DE SENHA
+const SENHA_CORRETA = 'wj1989';
+const PAGINA_ORCAMENTO = 'orcamento/';
+
+// ABRIR CAIXA DE SENHA
+function abrirCaixaSenha() {
+    const fundo = document.getElementById('fundoSenha');
+    const campo = document.getElementById('campoSenha');
+    const erro = document.getElementById('mensagemErro');
+    
+    fundo.style.display = 'flex';
+    campo.value = '';
+    erro.style.display = 'none';
+    campo.focus();
+    document.body.style.overflow = 'hidden';
+}
+
+// FECHAR CAIXA DE SENHA
+function fecharCaixaSenha() {
+    document.getElementById('fundoSenha').style.display = 'none';
+    document.getElementById('campoSenha').value = '';
+    document.getElementById('mensagemErro').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+// ALTERNAR VISIBILIDADE DA SENHA
+function alternarVisibilidadeSenha() {
+    const campo = document.getElementById('campoSenha');
+    const botao = document.getElementById('botaoOlho');
+    
+    if (campo.type === 'password') {
+        campo.type = 'text';
+        botao.textContent = '🙈';
+    } else {
+        campo.type = 'password';
+        botao.textContent = '👁️';
+    }
+}
+
+// VERIFICAR SENHA E ENTRAR
+function verificarSenha() {
+    const campo = document.getElementById('campoSenha');
+    const valor = campo.value;
+    const erro = document.getElementById('mensagemErro');
+    
+    if (valor.toLowerCase() === SENHA_CORRETA.toLowerCase()) {
+        // Senha correta — fecha e vai para orçamento
+        fecharCaixaSenha();
+        fecharMenu();
+        setTimeout(function() {
+            const pastaAtual = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+            window.location.href = pastaAtual + PAGINA_ORCAMENTO;
+        }, 100);
+    } else {
+        // Senha errada
+        erro.style.display = 'block';
+        campo.value = '';
+        campo.focus();
+    }
+}
+
+// Permitir Enter para confirmar senha
+document.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter' && document.getElementById('fundoSenha').style.display === 'flex') {
+        verificarSenha();
+    }
+});
+
+// FUNÇÕES DO MENU
 function abrirMenu() {
     const menu = document.getElementById('menuLateral');
     menu.classList.add('aberto');
@@ -442,7 +631,7 @@ function abrirMenu() {
 function fecharMenu() {
     const menu = document.getElementById('menuLateral');
     menu.classList.remove('aberto');
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = '';
 }
 
 function irPara(pagina) {
@@ -454,7 +643,8 @@ function irPara(pagina) {
 }
 </script>
 
-<!-- FIREBASE — BOTÕES 100% FUNCIONAIS, REGISTRANDO E MOSTRANDO NÚMEROS! -->
+<!-- FIREBASE -->
+<script src="config.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
 import { getDatabase, ref, get, set, runTransaction, onValue } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-database.js";
@@ -474,7 +664,6 @@ const db = getDatabase(app);
 const estatisticasRef = ref(db, "estatisticas");
 const visitantesRef = ref(db, "visitantes");
 
-// ✅ DETECTA NOVA SESSÃO (fechou e abriu o navegador)
 const CHAVE_SESSAO = 'sessao_will_ativa';
 
 function obterCodigoVisitante() {
@@ -528,7 +717,6 @@ const verificarSeJaVotou = async () => {
         const btnCurtir = document.getElementById("btnCurtir");
         const btnNaoCurtir = document.getElementById("btnNaoCurtir");
         
-        // ✅ NOVA SESSÃO = LIBERA OS DOIS BOTÕES!
         if (ehNovaSessao()) {
             if (btnCurtir) btnCurtir.classList.remove("desativado", "curtiu");
             if (btnNaoCurtir) btnNaoCurtir.classList.remove("desativado", "naoCurtiu");
@@ -536,7 +724,6 @@ const verificarSeJaVotou = async () => {
             return;
         }
 
-        // Mesma sessão = mantém bloqueado
         if (btnCurtir) btnCurtir.classList.toggle("desativado", jaVotou);
         if (btnNaoCurtir) btnNaoCurtir.classList.toggle("desativado", jaVotou);
     } catch (e) {
@@ -557,7 +744,6 @@ const registrarAcesso = async () => {
                 return dados;
             });
         } else if (novaSessao) {
-            // ✅ NOVA SESSÃO = CONTA VISITA + LIBERA VOTOS
             await runTransaction(estatisticasRef, (dados) => {
                 if (!dados) return { visitas: 1, curtidas: 0, naoCurtidas: 0 };
                 dados.visitas = (dados.visitas || 0) + 1;
@@ -578,7 +764,6 @@ onValue(estatisticasRef, (snap) => {
     console.log("Erro no Firebase:", erro);
 });
 
-// ✅ CURTIR — FUNCIONAL, REGISTRA E SOMA!
 document.addEventListener("click", async (e) => {
     if (e.target.closest("#btnCurtir")) {
         const btn = document.getElementById("btnCurtir");
@@ -598,7 +783,6 @@ document.addEventListener("click", async (e) => {
         }
     }
 
-    // ✅ NÃO GOSTEI — TOTALMENTE FUNCIONAL, REGISTRA E SOMA DE VERDADE!
     if (e.target.closest("#btnNaoCurtir")) {
         const btn = document.getElementById("btnNaoCurtir");
         if (btn && !btn.classList.contains("desativado")) {
